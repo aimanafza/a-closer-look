@@ -226,3 +226,24 @@ CREATE POLICY artworks_bucket_host_write ON storage.objects FOR ALL TO authentic
   WITH CHECK (bucket_id = 'artworks' AND public.is_host());
 --> statement-breakpoint
 -- `sources` has no client policies: only the server (service role) reads or writes private files.
+--> statement-breakpoint
+
+------------------------------------------------------------------
+-- Explicit table grants (the project does not auto-expose new tables).
+-- RLS policies above still decide which rows each role sees.
+------------------------------------------------------------------
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+--> statement-breakpoint
+GRANT SELECT ON public.artworks, public.lesson_details, public.find_challenges, public.quiz_questions,
+  public.provenance_entries, public.influences, public.sources, public.artwork_sources, public.ah156_concepts
+  TO anon, authenticated;
+--> statement-breakpoint
+GRANT INSERT, UPDATE, DELETE ON public.artworks, public.lesson_details, public.find_challenges, public.quiz_questions,
+  public.provenance_entries, public.influences, public.sources, public.artwork_sources, public.ah156_concepts
+  TO authenticated;
+--> statement-breakpoint
+GRANT SELECT ON public.source_chunks, public.chat_logs, public.revisions, public.profiles TO authenticated;
+--> statement-breakpoint
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+--> statement-breakpoint
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;
