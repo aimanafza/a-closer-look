@@ -1,36 +1,24 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# A Closer Look
 
-## Getting Started
+A mobile-first art history learning app built on public-domain works from The Met Open Access collection.
+Unofficial concept, not affiliated with The Metropolitan Museum of Art. Images from The Met Open Access (CC0).
 
-First, run the development server:
+`design.md` is the design source of truth. Read it before building any screen.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Setup
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Copy `.env.example` to `.env.local` and fill in the values.
+2. Create a Supabase project, then run the migrations: `npm run db:migrate`
+   (`DATABASE_URL` must point at the project's Postgres).
+3. Make yourself a host: insert a row in `profiles` with your auth user id and role `reviewer`.
+4. `npm run dev`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Ask the painting: demo limits
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Set in `src/lib/ask-quota.ts` (`ASK_LIMITS`), enforced in Postgres by `consume_ask_quota()`:
 
-## Learn More
+- 3 questions per painting per visitor (signed anonymous cookie)
+- 15 questions per painting per day per network (salted IP hash, never the raw IP)
+- 300 answers per day for the whole site
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+A question only counts when an answer is delivered: errors and "sources don't cover this" are refunded.

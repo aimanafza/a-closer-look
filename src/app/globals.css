@@ -1,26 +1,213 @@
 @import "tailwindcss";
 
+/* Design tokens: see design.md sections 3, 4 and 6. One light theme only. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #fbfaf8;
+  --card: #ffffff;
+  --viewer: #f3f0eb;
+  --soft: #f3f0eb;
+  --line: #ece8e2;
+  --ink: #1f1d1a;
+  --ink-2: #4a433c;
+  --muted: #86817a;
+  --accent: #b3122e;
+  --on-accent: #fbf7f1;
+  --success: #3f8f62;
+  --success-bg: #e6f0e8;
+
+  --ease-zoom: cubic-bezier(0.65, 0, 0.25, 1);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-xs: 120ms;
+  --dur-s: 220ms;
+  --dur-m: 420ms;
+  --dur-l: 1000ms;
+
+  --shadow-wall: 0 30px 60px -30px rgba(42, 37, 32, 0.35);
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-viewer: var(--viewer);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+
+  --font-display: var(--font-playfair), "Times New Roman", serif;
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+
+  --radius-none: 0;
+  --shadow-wall: var(--shadow-wall);
+  --ease-zoom: var(--ease-zoom);
+  --ease-out: var(--ease-out);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--bg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 768px) {
+  body {
+    font-size: 15.5px;
+  }
+}
+
+/* Never underline links (design.md section 5). */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Square corners everywhere except pins, dots and ripples, which opt in. */
+button,
+input,
+select,
+textarea {
+  border-radius: 0;
+  font: inherit;
+}
+
+/* Focus-visible: 2px accent outline, 3px offset (design.md section 8). */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .display-xl {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 42px;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .display-l {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 28px;
+    line-height: 1.1;
+  }
+  .display-m {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 26px;
+    line-height: 1.15;
+  }
+  @media (min-width: 768px) {
+    .display-xl {
+      font-size: 66px;
+    }
+    .display-l {
+      font-size: 36px;
+    }
+    .display-m {
+      font-size: 32px;
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 20px;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid transparent;
+    transition:
+      border-color var(--dur-s) var(--ease-out),
+      transform var(--dur-xs) var(--ease-out),
+      opacity var(--dur-s) var(--ease-out);
+    cursor: pointer;
+    user-select: none;
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn-secondary {
+    background: var(--card);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  .btn-secondary:hover {
+    border-color: var(--ink);
+  }
+
+  .square-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    transition: border-color var(--dur-s) var(--ease-out);
+  }
+  .square-icon-btn:hover {
+    border-color: var(--ink);
+  }
+
+  .field {
+    min-height: 44px;
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 0 14px;
+    color: var(--ink);
+    transition: border-color var(--dur-s) var(--ease-out);
+  }
+  .field:hover,
+  .field:focus {
+    border-color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }
